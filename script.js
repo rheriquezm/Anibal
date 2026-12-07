@@ -140,6 +140,16 @@
     document.body.style.overflow = "hidden";
   }
 
+  function openLightboxWith(list, start) {
+    if (!list || !list.length) return;
+    currentList = list;
+    currentIndex = start || 0;
+    show(currentIndex);
+    lightbox.classList.add("is-open");
+    lightbox.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  }
+
   function closeLightbox() {
     lightbox.classList.remove("is-open");
     lightbox.setAttribute("aria-hidden", "true");
@@ -165,6 +175,59 @@
     if (e.key === "Escape") closeLightbox();
     if (e.key === "ArrowLeft") show(currentIndex - 1);
     if (e.key === "ArrowRight") show(currentIndex + 1);
+  });
+
+  /* ---------- Carruseles de "El entorno" ---------- */
+  document.querySelectorAll(".place__slider").forEach(function (slider) {
+    var track = slider.querySelector(".place__track");
+    var imgs = Array.prototype.slice.call(track.querySelectorAll("img"));
+    if (imgs.length < 2) return;
+
+    var dotsWrap = slider.querySelector(".place__dots");
+    var prev = slider.querySelector(".place__nav--prev");
+    var next = slider.querySelector(".place__nav--next");
+    var i = 0;
+    var timer = null;
+
+    imgs.forEach(function (img, k) {
+      var d = document.createElement("button");
+      d.type = "button";
+      d.setAttribute("aria-label", "Ir a la foto " + (k + 1));
+      if (k === 0) d.className = "is-active";
+      d.addEventListener("click", function () { go(k); start(); });
+      dotsWrap.appendChild(d);
+    });
+    var dots = Array.prototype.slice.call(dotsWrap.children);
+
+    function render() {
+      track.style.transform = "translateX(-" + i * 100 + "%)";
+      dots.forEach(function (d, k) {
+        d.classList.toggle("is-active", k === i);
+      });
+    }
+    function go(k) {
+      i = (k + imgs.length) % imgs.length;
+      render();
+    }
+    function stop() {
+      if (timer) { clearInterval(timer); timer = null; }
+    }
+    function start() {
+      stop();
+      timer = setInterval(function () { go(i + 1); }, 4500);
+    }
+
+    if (prev) prev.addEventListener("click", function () { go(i - 1); start(); });
+    if (next) next.addEventListener("click", function () { go(i + 1); start(); });
+    slider.addEventListener("mouseenter", stop);
+    slider.addEventListener("mouseleave", start);
+
+    imgs.forEach(function (img) {
+      img.addEventListener("click", function () { openLightboxWith(imgs, i); });
+    });
+
+    render();
+    start();
   });
 
   /* ---------- Formulario -> WhatsApp ---------- */
