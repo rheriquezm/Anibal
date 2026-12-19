@@ -1,5 +1,5 @@
 /* =========================================================
-   Cabaña en Pelluhue · Maule
+   Vista Mar Hospedaje · Pelluhue, Maule
    ========================================================= */
 (function () {
   "use strict";
@@ -248,7 +248,7 @@
         return;
       }
 
-      var lineas = ["Hola, quiero consultar por la cabaña en Pelluhue."];
+      var lineas = ["Hola, quiero consultar por Vista Mar Hospedaje en Pelluhue."];
       lineas.push("Nombre: " + nombre);
       if (desde || hasta) {
         lineas.push("Fechas: " + (desde || "?") + " al " + (hasta || "?"));
