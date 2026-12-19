@@ -47,7 +47,7 @@
       slides[idx].classList.remove("is-active");
       idx = (idx + 1) % slides.length;
       slides[idx].classList.add("is-active");
-    }, 6000);
+    }, 7000);
   }
 
   /* ---------- Reveal al hacer scroll ---------- */
@@ -81,6 +81,43 @@
     }, 1600);
   });
 
+  /* ---------- Cifras animadas ---------- */
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduceMotion && "IntersectionObserver" in window) {
+    var strip = document.querySelector(".strip");
+    if (strip) {
+      var animateCount = function (el) {
+        var raw = el.textContent.trim();
+        var m = raw.match(/^(\d+)(.*)$/);
+        if (!m) return;
+        var target = parseInt(m[1], 10);
+        var suffix = m[2];
+        var t0 = null;
+        var dur = 1100;
+        el.textContent = "0" + suffix;
+        var step = function (ts) {
+          if (!t0) t0 = ts;
+          var p = Math.min((ts - t0) / dur, 1);
+          var eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = Math.round(target * eased) + suffix;
+          if (p < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      };
+      var sio = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) {
+            animateCount(e.target);
+            sio.unobserve(e.target);
+          }
+        });
+      }, { threshold: 0.6 });
+      strip.querySelectorAll(".strip__item strong").forEach(function (s) {
+        sio.observe(s);
+      });
+    }
+  }
+
   /* ---------- Galería: filtros ---------- */
   var filters = document.getElementById("filters");
   var items = Array.prototype.slice.call(
@@ -111,6 +148,7 @@
   var lbClose = document.getElementById("lbClose");
   var lbPrev = document.getElementById("lbPrev");
   var lbNext = document.getElementById("lbNext");
+  var lbCounter = document.getElementById("lbCounter");
 
   var currentList = [];
   var currentIndex = 0;
@@ -128,6 +166,10 @@
     lbImg.src = fig.getAttribute("data-src");
     lbImg.alt = fig.getAttribute("data-caption") || "";
     lbCaption.textContent = fig.getAttribute("data-caption") || "";
+    if (lbCounter) {
+      var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+      lbCounter.textContent = pad(currentIndex + 1) + " / " + pad(currentList.length);
+    }
   }
 
   function openLightbox(fig) {
@@ -168,6 +210,18 @@
     lightbox.addEventListener("click", function (e) {
       if (e.target === lightbox) closeLightbox();
     });
+
+    /* deslizar en móvil */
+    var touchX = null;
+    lightbox.addEventListener("touchstart", function (e) {
+      if (e.touches.length === 1) touchX = e.touches[0].clientX;
+    }, { passive: true });
+    lightbox.addEventListener("touchend", function (e) {
+      if (touchX === null) return;
+      var dx = e.changedTouches[0].clientX - touchX;
+      touchX = null;
+      if (Math.abs(dx) > 50) show(currentIndex + (dx < 0 ? 1 : -1));
+    }, { passive: true });
   }
 
   document.addEventListener("keydown", function (e) {
